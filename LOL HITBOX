@@ -1,0 +1,114 @@
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local gui = Instance.new("ScreenGui")
+
+gui.Name = "LOLHUB"
+gui.IgnoreGuiInset = false
+gui.ResetOnSpawn = false
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 220, 0, 120)
+frame.Position = UDim2.new(0.5, -110, 0.5, -60)
+frame.AnchorPoint = Vector2.new(0.5, 0.5)
+frame.BackgroundColor3 = Color3.fromRGB(18, 18, 18)
+frame.BorderSizePixel = 0
+frame.Active = true
+frame.Draggable = true
+frame.BackgroundTransparency = 0
+frame.Parent = gui
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 15)
+corner.Parent = frame
+
+for i = 1, 10 do
+	frame.BackgroundTransparency = 0 + (i * 0.03)
+	task.wait(0.03)
+end
+
+local shadow = Instance.new("UIStroke")
+shadow.Thickness = 1.5
+shadow.Color = Color3.fromRGB(200, 0, 0)
+shadow.Transparency = 0.4
+shadow.Parent = frame
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 30)
+title.BackgroundTransparency = 1
+title.Text = "LOL HITBOX"
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.Font = Enum.Font.Arcade
+title.TextScaled = true
+title.Parent = frame
+
+local button = Instance.new("TextButton")
+button.Size = UDim2.new(0.8, 0, 0, 40)
+button.Position = UDim2.new(0.1, 0, 0.5, -20)
+button.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+button.TextColor3 = Color3.fromRGB(255, 255, 255)
+button.Text = "Bate Hitbox: OFF"
+button.Font = Enum.Font.Arcade
+button.TextScaled = true
+button.Parent = frame
+
+button.MouseEnter:Connect(function()
+	button:TweenSize(UDim2.new(0.82, 0, 0, 42), Enum.EasingDirection.Out, Enum.EasingStyle.Quad, 0.1, true)
+end)
+button.MouseLeave:Connect(function()
+	button:TweenSize(UDim2.new(0.8, 0, 0, 40), Enum.EasingDirection.Out, Enum.EasingStyle.Quad, 0.1, true)
+end)
+
+local hitboxActive = false
+
+local function createHitboxes()
+	for _, npc in pairs(workspace:GetChildren()) do
+		if npc:IsA("Model") and npc:FindFirstChild("Humanoid") and npc ~= player.Character then
+			local root = npc:FindFirstChild("HumanoidRootPart")
+			if root and not root:FindFirstChild("LOLHubHitbox") then
+				local part = Instance.new("Part")
+				part.Name = "LOLHubHitbox"
+				part.Size = root.Size * 9.5
+				part.CFrame = root.CFrame
+				part.Color = Color3.fromRGB(255, 0, 0)
+				part.Transparency = 0.8
+				part.Anchored = true
+				part.CanCollide = false
+				part.Parent = root
+
+				task.spawn(function()
+					while hitboxActive and part.Parent do
+						if npc:FindFirstChild("HumanoidRootPart") then
+							part.CFrame = npc.HumanoidRootPart.CFrame
+						end
+						task.wait(0.05)
+					end
+					if part then part:Destroy() end
+				end)
+			end
+		end
+	end
+end
+
+button.MouseButton1Click:Connect(function()
+	hitboxActive = not hitboxActive
+	button.Text = hitboxActive and "Bate Hitbox: ON" or "Bate Hitbox: OFF"
+	button.BackgroundColor3 = hitboxActive and Color3.fromRGB(255, 50, 50) or Color3.fromRGB(200, 0, 0)
+
+	button:TweenSize(UDim2.new(0.78, 0, 0, 38), Enum.EasingDirection.Out, Enum.EasingStyle.Quad, 0.08, true)
+	task.wait(0.08)
+	button:TweenSize(UDim2.new(0.8, 0, 0, 40), Enum.EasingDirection.Out, Enum.EasingStyle.Quad, 0.08, true)
+
+	if hitboxActive then
+		createHitboxes()
+	else
+		for _, p in pairs(workspace:GetDescendants()) do
+			if p:IsA("BasePart") and p.Name == "LOLHubHitbox" then
+				p:Destroy()
+			end
+		end
+	end
+end)
+
+print("LOL HITBOX CARGADO CORRECTAMENTE")
